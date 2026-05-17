@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OVA - Ecuaciones Lineales</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&amp;family=Outfit:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body { font-family: 'Outfit', sans-serif; }
+    .font-display { font-family: 'DM Serif Display', serif; }
+    .tab-active { border-bottom: 3px solid var(--primary); color: var(--primary); font-weight: 600; }
+    .tab-inactive { border-bottom: 3px solid transparent; color: var(--text-col); opacity: 0.5; }
+    .tab-inactive:hover { opacity: 0.8; }
+    .fade-in { animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .toast-show { animation: toastIn 0.3s ease forwards; }
+    @keyframes toastIn { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text-col: #e2e8f0;
+      --primary: #38bdf8;
+      --secondary: #f472b6;
+    }
+    .drag-item { cursor: grab; user-select: none; transition: transform 0.15s, box-shadow 0.15s; }
+    .drag-item:active { cursor: grabbing; transform: scale(1.04); }
+    .drop-zone { transition: border-color 0.2s, background 0.2s; }
+    .drop-zone.drag-over { border-color: var(--primary) !important; background: rgba(56,189,248,0.1) !important; }
+    .slider-input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); cursor: pointer; border: 3px solid var(--surface); }
+    .slider-input::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--primary); cursor: pointer; border: 3px solid var(--surface); }
+    .slider-input { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 3px; background: #334155; outline: none; }
+    .correct-glow { box-shadow: 0 0 20px rgba(74,222,128,0.4); border-color: #4ade80 !important; }
+    .incorrect-glow { box-shadow: 0 0 20px rgba(248,113,113,0.4); border-color: #f87171 !important; }
+    .step-card { border-left: 3px solid var(--primary); }
+    .progress-fill { transition: width 0.5s ease; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .scroll-wrap { overflow-y: auto; overflow-x: hidden; }
+  </style>
+ </head>
+ <body class="h-full" style="background:var(--bg); color:var(--text-col);">
+  <div id="app" class="h-full w-full flex flex-col scroll-wrap">
+   <!-- Header -->
+   <header class="w-full px-4 py-6 text-center" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);">
+    <div class="max-w-3xl mx-auto">
+     <div class="flex items-center justify-center gap-2 mb-2"><span class="text-3xl">⚖️</span>
+      <h1 id="mainTitle" class="font-display text-3xl md:text-4xl" style="color:var(--primary);">Ecuaciones Lineales</h1>
+     </div>
+     <p id="subtitle" class="text-base opacity-70" style="color:var(--text-col);">De la Aritmética al Álgebra — Objeto Virtual de Aprendizaje</p>
+     <!-- Progress -->
+     <div class="mt-4 max-w-md mx-auto">
+      <div class="flex justify-between text-xs mb-1 opacity-60">
+       <span>Progreso General</span><span id="progressLabel">0/3</span>
+      </div>
+      <div class="w-full h-2 rounded-full" style="background:#334155;">
+       <div id="progressBar" class="h-2 rounded-full progress-fill" style="background:var(--primary);width:0%;"></div>
+      </div>
+     </div>
+    </div>
+   </header>
+
+   <!-- Tabs -->
+   <nav class="w-full sticky top-0 z-20" style="background:var(--surface);" aria-label="Secciones del OVA">
+    <div class="max-w-3xl mx-auto flex">
+      <button onclick="switchTab('docs')" id="tab-docs" class="flex-1 py-3 text-sm font-medium text-center tab-active transition-all"> 📄 Doc </button> 
+      <button onclick="switchTab('learn')" id="tab-learn" class="flex-1 py-3 text-sm font-medium text-center tab-inactive transition-all"> 📖 Aprende </button> 
+      <button onclick="switchTab('ex1')" id="tab-ex1" class="flex-1 py-3 text-sm font-medium text-center tab-inactive transition-all"> 🧩 Ejercicio 1 </button> 
+      <button onclick="switchTab('ex2')" id="tab-ex2" class="flex-1 py-3 text-sm font-medium text-center tab-inactive transition-all"> 🎚️ Ejercicio 2 </button> 
+      <button onclick="switchTab('ex3')" id="tab-ex3" class="flex-1 py-3 text-sm font-medium text-center tab-inactive transition-all"> ✏️ Ejercicio 3 </button>
+    </div>
+   </nav>
+
+   <!-- Content -->
+   <main class="flex-1 w-full">
+    <div class="max-w-3xl mx-auto px-4 py-6">
+      
+      <!-- DOCS TAB -->
+      <section id="panel-docs" class="fade-in">
+       <h2 class="font-display text-2xl mb-4" style="color:var(--primary);">📄 Documentación del OVA</h2>
+       <div class="rounded-xl p-5 space-y-5" style="background:var(--surface);">
+        <div>
+         <h3 class="font-semibold text-lg mb-1" style="color:var(--secondary);">El público objetivo</h3>
+         <p class="text-sm opacity-80">Estudiantes de 8.º grado de EGB (Educación General Básica) que se encuentran en la etapa crítica de transición del pensamiento numérico aritmético al pensamiento abstracto algebraico.</p>
+        </div>
+        <div>
+         <h3 class="font-semibold text-lg mb-1" style="color:var(--secondary);">El resultado de aprendizaje específico que aborda el OVA</h3>
+         <p class="text-sm opacity-80">Al finalizar la interacción con este recurso, el estudiante será capaz de resolver ecuaciones lineales de primer grado con una incógnita, aplicando operaciones inversas y verificando sus respuestas mediante un sistema interactivo de balanzas, logrando al menos un 80% de precisión en las actividades planteadas.</p>
+        </div>
+        <div>
+         <h3 class="font-semibold text-lg mb-1" style="color:var(--secondary);">Las instrucciones de uso para el estudiante</h3>
+         <ol class="text-sm opacity-80 list-decimal pl-5 space-y-1">
+           <li>Lee la sección <strong>"Aprende"</strong> para comprender visualmente el concept de ecuación lineal como una balanza y repasar los pasos analíticos de resolución.</li>
+           <li>Completa el <strong>Ejercicio 1 (arrastrar y soltar)</strong>: arrastra los bloques grises desordenados y colócalos en la zona inferior, estructurando la secuencia lógica para resolver cada una de las 5 ecuaciones secuenciales.</li>
+           <li>Completa el <strong>Ejercicio 2 (deslizador)</strong>: mueve los reguladores horizontales para encontrar el valor numérico exacto de <em>x</em> que equilibra físicamente las 5 balanzas aritméticas en pantalla.</li>
+           <li>Completa el <strong>Ejercicio 3 (rellenar espacios)</strong>: analiza el desarrollo analítico y escribe los valores numéricos correspondientes que faltan en cada una de las casillas para completar con éxito los pasos de las 5 ecuaciones planteadas.</li>
+           <li>Observa tu barra de progreso en el encabezado; el sistema te brindará retroalimentación positiva e inmediata en verde ante los aciertos y pistas correctivas ante errores. ¡Intenta completar los 3 bloques!</li>
+           <li>Puedes hacer clic en "Reiniciar" en cualquiera de las secciones interactivas para practicar de nuevo desde cero.</li>
+         </ol>
+        </div>
+       </div>
+       <div class="text-center mt-6">
+         <button onclick="switchTab('learn')" class="px-6 py-3 rounded-xl font-semibold text-white transition-transform hover:scale-105" style="background:var(--primary);"> Ir a Aprende → </button>
+       </div>
+      </section>
+
+      <!-- LEARN TAB -->
+      <section id="panel-learn" class="fade-in hidden">
+       <h2 class="font-display text-2xl mb-4" style="color:var(--primary);">¿Qué es una ecuación lineal?</h2>
+       <div class="rounded-xl p-5 mb-5" style="background:var(--surface);">
+        <p class="leading-relaxed mb-4">Una <strong style="color:var(--primary);">ecuación lineal</strong> es como una balanza en equilibrio. A cada lado hay expresiones que valen lo mismo. Nuestro trabajo es descubrir el valor de la <strong style="color:var(--secondary);">incógnita ($x$)</strong>.</p>
+        <div class="text-center text-2xl font-display my-4 p-4 rounded-lg" style="background:var(--bg);"><span style="color:var(--secondary);">2x</span> + <span>3</span> = <span>11</span></div>
+        <p class="leading-relaxed mb-2">La idea clave: <em>lo que hagas de un lado, hazlo del otro</em>. Así mantienes el equilibrio.</p>
+       </div>
+       <h3 class="font-display text-xl mb-3" style="color:var(--primary);">Pasos para resolver</h3>
+       <div class="space-y-3 mb-6">
+        <div class="step-card rounded-lg p-4" style="background:var(--surface);">
+         <p class="font-semibold" style="color:var(--primary);">Paso 1: Simplificar / Agrupar</p>
+         <p class="text-sm opacity-80">Ubica los términos con incógnita de un lado y las constantes del otro.</p>
+        </div>
+        <div class="step-card rounded-lg p-4" style="background:var(--surface);">
+         <p class="font-semibold" style="color:var(--primary);">Paso 2: Aislar la variable</p>
+         <p class="text-sm opacity-80">Mueve los números al lado contrario usando operaciones inversas (lo que está sumando pasa a restar).</p>
+        </div>
+        <div class="step-card rounded-lg p-4" style="background:var(--surface);">
+         <p class="font-semibold" style="color:var(--primary);">Paso 3: Despejar $x$</p>
+         <p class="text-sm opacity-80">Divide o multiplica para que $x$ quede completamente sola.</p>
+        </div>
+       </div>
+       <div class="text-center mt-6">
+         <button onclick="switchTab('ex1')" class="px-6 py-3 rounded-xl font-semibold text-white transition-transform hover:scale-105" style="background:var(--primary);"> ¡Empezar Ejercicios! → </button>
+       </div>
+      </section>
+
+      <!-- EXERCISE 1: Drag & Drop (5 Ecuaciones consecutivas) -->
+      <section id="panel-ex1" class="fade-in hidden">
+       <div class="flex justify-between items-center mb-2">
+         <h2 class="font-display text-2xl" style="color:var(--primary);">Ejercicio 1: Secuencia de Pasos</h2>
+         <span id="ex1-counter" class="text-xs bg-slate-700 px-2.5 py-1 rounded-full font-bold">Ecuación 1 de 5</span>
+       </div>
+       <p class="opacity-70 mb-4 text-sm">Arrastra los bloques grises hacia abajo en el orden lógico correcto para resolver la ecuación:</p>
+       
+       <div class="text-center py-3 bg-slate-900 rounded-xl mb-4 font-mono font-bold text-xl border border-slate-700" id="ex1-equation-text" style="color:var(--secondary);"></div>
+
+       <div id="dragSource" class="flex flex-col gap-2 mb-4 p-3 rounded-xl border-2 border-dashed" style="border-color:#334155; background: rgba(30,41,59,0.5);"></div>
+       <p class="text-xs opacity-50 mb-2">Zona de respuesta (Paso inicial arriba, resultado final abajo):</p>
+       <div id="dropTarget" class="space-y-2 mb-6 min-h-[180px] p-3 rounded-xl border-2 border-dashed drop-zone" style="border-color:#334155;"></div>
+       
+       <div class="flex gap-3">
+         <button onclick="checkEx1()" class="flex-1 py-3 rounded-xl font-semibold text-white transition-transform hover:scale-105" style="background:var(--primary);">Verificar Respuesta</button> 
+         <button onclick="resetEx1()" class="px-5 py-3 rounded-xl font-semibold transition-transform hover:scale-105" style="background:var(--surface); color:var(--text-col);">Reiniciar</button>
+       </div>
+       <div id="feedback1" class="mt-4 rounded-xl p-4 hidden text-center font-semibold text-sm"></div>
+      </section>
+
+      <!-- EXERCISE 2: Sliders / Balance (5 Bloques) -->
+      <section id="panel-ex2" class="fade-in hidden">
+       <h2 class="font-display text-2xl mb-2" style="color:var(--primary);">Ejercicio 2: Encuentra el equilibrio</h2>
+       <p class="opacity-70 mb-4 text-sm">Modifica el deslizador para calibrar el valor de la incógnita <strong style="color:var(--secondary);">x</strong> y equilibrar ambos lados en las 5 ecuaciones:</p>
+       <div id="balanceEquations" class="space-y-6"></div>
+      </section>
+
+      <!-- EXERCISE 3: Fill in (5 Bloques) -->
+      <section id="panel-ex3" class="fade-in hidden">
+       <h2 class="font-display text-2xl mb-2" style="color:var(--primary);">Ejercicio 3: Completa la solución</h2>
+       <p class="opacity-70 mb-4 text-sm">Escribe los números correctos paso a paso en los espacios vacíos. El sistema comprobará cada celda en tiempo real.</p>
+       <div id="fillExercises" class="space-y-6"></div>
+      </section>
+
+    </div>
+   </main>
+
+   <!-- Toast Notification -->
+   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-6 py-3 rounded-xl font-semibold text-white hidden z-50 text-sm shadow-xl" style="background:#4ade80;"></div>
+  </div>
+
+  <script>
+    const defaultConfig = {
+      main_title: 'Ecuaciones Lineales',
+      subtitle: 'De la Aritmética al Álgebra — Objeto Virtual de Aprendizaje',
+      background_color: '#0f172a',
+      surface_color: '#1e293b',
+      text_color: '#e2e8f0',
+      primary_color: '#38bdf8',
+      secondary_color: '#f472b6',
+      font_family: 'Outfit',
+      font_size: 16
+    };
+
+    function applyConfig(config) {
+      const r = document.documentElement.style;
+      r.setProperty('--bg', config.background_color);
+      r.setProperty('--surface', config.surface_color);
+      r.setProperty('--text-col', config.text_color);
+      r.setProperty('--primary', config.primary_color);
+      r.setProperty('--secondary', config.secondary_color);
+      document.body.style.background = config.background_color;
+      document.body.style.color = config.text_color;
+    }
+
+    // TAB MANAGER
+    const tabs = ['learn','ex1','ex2','ex3','docs'];
+    function switchTab(id) {
+      tabs.forEach(t => {
+        document.getElementById('panel-' + t).classList.add('hidden');
+        document.getElementById('tab-' + t).className = document.getElementById('tab-' + t).className.replace('tab-active','tab-inactive');
+      });
+      const panel = document.getElementById('panel-' + id);
+      panel.classList.remove('hidden');
+      document.getElementById('tab-' + id).className = document.getElementById('tab-' + id).className.replace('tab-inactive','tab-active');
+    }
+
+    // GLOBAL PROGRESS TRACKER
+    const completed = { ex1: false, ex2: false, ex3: false };
+    function updateProgress() {
+      const done = Object.values(completed).filter(Boolean).length;
+      document.getElementById('progressLabel').textContent = done + '/3';
+      document.getElementById('progressBar').style.width = (done / 3 * 100) + '%';
+      if (done === 3) showToast('🎉 ¡Felicidades, meta alcanzada! Completaste todos los ejercicios con éxito.', '#4ade80');
+    }
+
+    // TOAST NOTIFICATIONS
+    function showToast(msg, color) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = color || '#4ade80';
+      t.classList.remove('hidden');
+      t.classList.add('toast-show');
+      setTimeout(() => { t.classList.add('hidden'); t.classList.remove('toast-show'); }, 3500);
+    }
+
+    // BANK DATA: EJERCICIO 1 (5 DESAFÍOS)
+    const ex1Bank = [
+      { eq: '4x − 2 = 14', order: ['s1','s2','s3','s4'], steps: { s1: 'Ecuación: 4x − 2 = 14', s2: 'Aislar término: 4x = 14 + 2', s3: 'Reducir constante: 4x = 16', s4: 'Despejar incógnita: x = 16 ÷ 4' } },
+      { eq: '3x + 5 = 26', order: ['a1','a2','a3','a4'], steps: { a1: 'Ecuación: 3x + 5 = 26', a2: 'Aislar término: 3x = 26 − 5', a3: 'Reducir constante: 3x = 21', a4: 'Despejar incógnita: x = 21 ÷ 3' } },
+      { eq: '2x − 7 = 9',  order: ['b1','b2','b3','b4'], steps: { b1: 'Ecuación: 2x − 7 = 9',  b2: 'Aislar término: 2x = 9 + 7',   b3: 'Reducir constante: 2x = 16',  b4: 'Despejar incógnita: x = 16 ÷ 2' } },
+      { eq: '5x + 10 = 40',order: ['c1','c2','c3','c4'], steps: { c1: 'Ecuación: 5x + 10 = 40', c2: 'Aislar término: 5x = 40 − 10', c3: 'Reducir constante: 5x = 30',  c4: 'Despejar incógnita: x = 30 ÷ 5' } },
+      { eq: '6x − 8 = 28', order: ['d1','d2','d3','d4'], steps: { d1: 'Ecuación: 6x − 8 = 28', d2: 'Aislar término: 6x = 28 + 8',  d3: 'Reducir constante: 6x = 36',  d4: 'Despejar incógnita: x = 36 ÷ 6' } }
+    ];
+    let currentEx1Idx = 0;
+    let draggedEl = null;
+
+    function initEx1() {
+      const data = ex1Bank[currentEx1Idx];
+      document.getElementById('ex1-counter').textContent = `Ecuación ${currentEx1Idx + 1} de 5`;
+      document.getElementById('ex1-equation-text').textContent = data.eq;
+      
+      const src = document.getElementById('dragSource');
+      const tgt = document.getElementById('dropTarget');
+      src.innerHTML = '';
+      tgt.innerHTML = '';
+      document.getElementById('feedback1').classList.add('hidden');
+
+      const shuffledKeys = Object.keys(data.steps).sort(() => Math.random() - 0.5);
+      shuffledKeys.forEach(key => {
+        const el = document.createElement('div');
+        el.className = 'drag-item p-3 rounded-lg text-sm font-medium bg-slate-800 border border-slate-700 text-slate-200 select-none';
+        el.draggable = true;
+        el.dataset.id = key;
+        el.textContent = data.steps[key];
+
+        el.addEventListener('dragstart', e => { draggedEl = el; el.style.opacity = '0.4'; });
+        el.addEventListener('dragend', () => { el.style.opacity = '1'; });
+        el.addEventListener('touchstart', e => { draggedEl = el; el.style.opacity = '0.4'; }, {passive:true});
+        el.addEventListener('touchend', () => { 
+          el.style.opacity = '1'; 
+          if(draggedEl) { tgt.appendChild(draggedEl); draggedEl = null; }
+        });
+
+        src.appendChild(el);
+      });
+
+      tgt.addEventListener('dragover', e => { e.preventDefault(); tgt.classList.add('drag-over'); });
+      tgt.addEventListener('dragleave', () => tgt.classList.remove('drag-over'));
+      tgt.addEventListener('drop', e => {
+        e.preventDefault(); tgt.classList.remove('drag-over');
+        if (draggedEl) { tgt.appendChild(draggedEl); draggedEl = null; }
+      });
+    }
+
+    function checkEx1() {
+      const tgt = document.getElementById('dropTarget');
+      const items = [...tgt.querySelectorAll('.drag-item')];
+      const fb = document.getElementById('feedback1');
+      fb.classList.remove('hidden');
+
+      if (items.length !== 4) {
+        fb.textContent = '⚠️ Arrastra los 4 pasos a la zona de respuesta antes de verificar.';
+        fb.className = "mt-4 rounded-xl p-4 text-center font-semibold text-sm bg-amber-500 text-slate-900";
+        return;
+      }
+
+      const userOrder = items.map(el => el.dataset.id);
+      const correctOrder = ex1Bank[currentEx1Idx].order;
+      const isCorrect = userOrder.every((id, i) => id === correctOrder[i]);
+
+      if (isCorrect) {
+        fb.textContent = '✅ ¡Retroalimentación: Excelente análisis operativo! Orden lógico estructurado perfectamente.';
+        fb.className = "mt-4 rounded-xl p-4 text-center font-semibold text-sm bg-green-500 text-slate-950";
+        tgt.classList.add('correct-glow');
+        
+        setTimeout(() => {
+          tgt.classList.remove('correct-glow');
+          if (currentEx1Idx < ex1Bank.length - 1) {
+            currentEx1Idx++;
+            initEx1();
+          } else {
+            completed.ex1 = true;
+            updateProgress();
+            showToast('🧩 ¡Magnífico! Superaste el Ejercicio 1 por completo.');
+          }
+        }, 2000);
+      } else {
+        fb.textContent = '❌ Retroalimentación: El orden no cuadra. Primero identifica la ecuación original, luego traslada restas o sumas y finalmente despeja dividiendo.';
+        fb.className = "mt-4 rounded-xl p-4 text-center font-semibold text-sm bg-red-500 text-slate-100";
+        tgt.classList.add('incorrect-glow');
+        setTimeout(() => tgt.classList.remove('incorrect-glow'), 2000);
+      }
+    }
+
+    function resetEx1() {
+      initEx1();
+    }
+
+    // BANK DATA: EJERCICIO 2 (5 DESAFÍOS)
+    const sliderProblems = [
+      { eq: '2x + 3 = 11',  answer: 4,  left: (x) => 2*x+3,  right: 11, min: -2, max: 10 },
+      { eq: '5x − 10 = 15', answer: 5,  left: (x) => 5*x-10, right: 15, min: -2, max: 10 },
+      { eq: '3x + 7 = 1',   answer: -2, left: (x) => 3*x+7,  right: 1,  min: -8, max: 5 },
+      { eq: '4x − 6 = 14',  answer: 5,  left: (x) => 4*x-6,  right: 14, min: -2, max: 10 },
+      { eq: '2x + 12 = 4',  answer: -4, left: (x) => 2*x+12, right: 4,  min: -10, max: 5 }
+    ];
+    let sliderStates = {};
+
+    function initEx2() {
+      const container = document.getElementById('balanceEquations');
+      container.innerHTML = '';
+      sliderProblems.forEach((p, i) => {
+        sliderStates[i] = { solved: false };
+        const div = document.createElement('div');
+        div.className = 'rounded-xl p-4 border border-slate-700';
+        div.style.background = 'var(--surface)';
+        div.innerHTML = `
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-xs opacity-60 font-bold font-mono">Ecuación #${i+1}</span>
+            <p class="font-display text-xl text-center" style="color:var(--secondary);">${p.eq}</p>
+          </div>
+          <div class="flex items-center gap-4 mb-3">
+            <label for="slider${i}" class="text-sm opacity-70 shrink-0">Ajustar x =</label>
+            <input id="slider${i}" type="range" min="${p.min}" max="${p.max}" value="${p.min}" class="slider-input flex-1">
+            <span id="sliderVal${i}" class="font-mono font-bold text-lg w-8 text-center" style="color:var(--primary);">${p.min}</span>
+          </div>
+          
+          <div class="flex items-end justify-center gap-6 h-12 my-3">
+            <div class="text-center">
+              <div id="barL${i}" class="w-12 rounded-t transition-all bg-sky-400" style="height:15px;"></div>
+              <p class="text-[10px] opacity-40 mt-1">Lado Izq.</p>
+            </div>
+            <span class="text-xl font-bold text-slate-500 mb-1">⚖️</span>
+            <div class="text-center">
+              <div id="barR${i}" class="w-12 rounded-t bg-pink-400" style="height:25px;"></div>
+              <p class="text-[10px] opacity-40 mt-1">Lado Der.</p>
+            </div>
+          </div>
+          <div id="sliderFb${i}" class="text-center text-xs font-semibold text-amber-400">⬆️ Mueve el deslizador para equilibrar</div>
+        `;
+        container.appendChild(div);
+
+        const slider = div.querySelector(`#slider${i}`);
+        const updateVisuals = () => {
+          const val = parseInt(slider.value);
+          document.getElementById('sliderVal' + i).textContent = val;
+
+          const leftVal = p.left(val);
+          const rightVal = p.right;
+          
+          const baseScale = 4;
+          document.getElementById('barL' + i).style.height = Math.max(5, Math.abs(leftVal) * baseScale) + 'px';
+          document.getElementById('barR' + i).style.height = Math.max(5, Math.abs(rightVal) * baseScale) + 'px';
+
+          const fb = document.getElementById('sliderFb' + i);
+          if (val === p.answer) {
+            fb.innerHTML = `✅ ¡Retroalimentación: Balanza Equilibrada! Sustitución correcta: ${leftVal} = ${rightVal}.`;
+            fb.className = "text-center text-xs font-semibold text-green-400";
+            if (!sliderStates[i].solved) {
+              sliderStates[i].solved = true;
+              checkEx2Complete();
+            }
+          } else {
+            sliderStates[i].solved = false;
+            if (leftVal < rightVal) {
+              fb.innerHTML = `⬆️ Retroalimentación: Falta peso a la izquierda (${leftVal} < ${rightVal}). Sube el valor de x.`;
+              fb.className = "text-center text-xs font-semibold text-amber-400";
+            } else {
+              fb.innerHTML = `⬇️ Retroalimentación: Demasiado peso a la izquierda (${leftVal} > ${rightVal}). Baja el valor de x.`;
+              fb.className = "text-center text-xs font-semibold text-amber-400";
+            }
+          }
+        };
+
+        slider.addEventListener('input', updateVisuals);
+        updateVisuals();
+      });
+    }
+
+    // CHECK EX2 COMPLETION
+    function checkEx2Complete() {
+      if (Object.values(sliderStates).every(s => s.solved)) {
+        completed.ex2 = true;
+        updateProgress();
+        showToast('🎚️ ¡Excelente! Calibraste con éxito las 5 balanzas aritméticas.');
+      }
+    }
+
+    // BANK DATA: EJERCICIO 3 (5 DESAFÍOS)
+    const fillProblems = [
+      { title: 'Ecuación 1: 6x + 4 = 22', steps: [{ text: 'Paso 1: Restar 4 a ambos lados → 6x = ___', answer: '18' }, { text: 'Paso 2: Dividir entre 6 → x = ___', answer: '3' }] },
+      { title: 'Ecuación 2: 2x − 8 = 10', steps: [{ text: 'Paso 1: Sumar 8 a ambos lados → 2x = ___', answer: '18' }, { text: 'Paso 2: Dividir entre 2 → x = ___', answer: '9' }] },
+      { title: 'Ecuación 3: 7x + 3 = 45', steps: [{ text: 'Paso 1: Restar 3 a ambos lados → 7x = ___', answer: '42' }, { text: 'Paso 2: Dividir entre 7 → x = ___', answer: '6' }] },
+      { title: 'Ecuación 4: 3x − 5 = 16', steps: [{ text: 'Paso 1: Sumar 5 a ambos lados → 3x = ___', answer: '21' }, { text: 'Paso 2: Dividir entre 3 → x = ___', answer: '7' }] },
+      { title: 'Ecuación 5: 5x + 12 = 47', steps: [{ text: 'Paso 1: Restar 12 a ambos lados → 5x = ___', answer: '35' }, { text: 'Paso 2: Dividir entre 5 → x = ___', answer: '7' }] }
+    ];
+    let fillStates = {};
+
+    function initEx3() {
+      const container = document.getElementById('fillExercises');
+      container.innerHTML = '';
+      fillProblems.forEach((prob, pi) => {
+        fillStates[pi] = { solved: false };
+        const card = document.createElement('div');
+        card.className = 'rounded-xl p-4 border border-slate-700';
+        card.style.background = 'var(--surface)';
+        card.innerHTML = `<p class="font-display text-base mb-2 text-pink-400 font-bold">${prob.title}</p>`;
+
+        prob.steps.forEach((step, si) => {
+          const id = `fill_${pi}_${si}`;
+          const parts = step.text.split('___');
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2 mb-2 flex-wrap text-xs md:text-sm';
+          row.innerHTML = `
+            <span class="opacity-80">${parts[0]}</span>
+            <input id="${id}" type="text" class="w-16 px-2 py-1 rounded bg-slate-900 border border-slate-600 text-center font-bold text-sky-400" placeholder="?">
+            <span id="${id}_fb" class="font-bold text-xs"></span>
+          `;
+          card.appendChild(row);
+        });
+
+        const checkBtn = document.createElement('button');
+        checkBtn.className = 'w-full mt-2 py-1.5 rounded bg-sky-600 text-white font-semibold text-xs transition-transform hover:scale-[1.01]';
+        checkBtn.textContent = 'Comprobar Bloque';
+        checkBtn.onclick = () => checkFillBlock(pi);
+        
+        card.appendChild(checkBtn);
+        container.appendChild(card);
+      });
+    }
+
+    function checkFillBlock(pi) {
+      const prob = fillProblems[pi];
+      let blockCorrect = true;
+
+      prob.steps.forEach((step, si) => {
+        const input = document.getElementById(`fill_${pi}_${si}`);
+        const fb = document.getElementById(`fill_${pi}_${si}_fb`);
+        const userVal = input.value.trim();
+
+        if (userVal === step.answer) {
+          fb.textContent = '✅ ¡Correcto!';
+          fb.className = "text-green-400 font-bold text-xs";
+          input.style.borderColor = '#4ade80';
+        } else {
+          fb.textContent = userVal ? '❌ Revisa el cálculo' : '⚠️ Vacío';
+          fb.className = userVal ? "text-red-400 font-bold text-xs" : "text-amber-400 font-bold text-xs";
+          input.style.borderColor = userVal ? '#f87171' : '#f59e0b';
+          blockCorrect = false;
+        }
+      });
+
+      if (blockCorrect && !fillStates[pi].solved) {
+        fillStates[pi].solved = true;
+        if (Object.values(fillStates).every(s => s.solved)) {
+          completed.ex3 = true;
+          updateProgress();
+          showToast('✏️ ¡Fabuloso! Rellenaste todos los pasos con precisión de manera exitosa.');
+        } else {
+          showToast(`👍 ¡Ecuación ${pi+1} resuelta perfectamente!`);
+        }
+      }
+    }
+
+    // INITIALIZATION RUNNER
+    applyConfig(defaultConfig);
+    initEx1();
+    initEx2();
+    initEx3();
+  </script>
+ </body>
+</html>
